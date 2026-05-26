@@ -31,12 +31,12 @@ Grab the latest release for your platform from the [Releases](../../releases) pa
 
 | Platform | Download |
 |---|---|
-| macOS (Apple Silicon) | `LinearBuckets-x.x.x-arm64.dmg` |
-| macOS (Intel) | `LinearBuckets-x.x.x-x64.dmg` |
-| Windows (x64) | `LinearBuckets-x.x.x-x64-setup.exe` |
-| Windows (ARM) | `LinearBuckets-x.x.x-arm64-setup.exe` |
-| Linux (x64) | `LinearBuckets-x.x.x-x64.AppImage` |
-| Linux (ARM) | `LinearBuckets-x.x.x-arm64.AppImage` |
+| macOS (Apple Silicon) | `BucketLine-x.x.x-arm64.dmg` |
+| macOS (Intel) | `BucketLine-x.x.x-x64.dmg` |
+| Windows (x64) | `BucketLine-x.x.x-x64-setup.exe` |
+| Windows (ARM) | `BucketLine-x.x.x-arm64-setup.exe` |
+| Linux (x64) | `BucketLine-x.x.x-x64.AppImage` |
+| Linux (ARM) | `BucketLine-x.x.x-arm64.AppImage` |
 
 ## Getting started
 
