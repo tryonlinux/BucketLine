@@ -2,7 +2,7 @@
 
 Visual label management for Linear. Drag issues between label buckets on a freeform whiteboard canvas.
 
-<video src="docs/demo.mp4" autoplay loop muted playsinline width="100%"></video>
+![Demo](docs/demo.gif)
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey.svg)
