@@ -1,0 +1,55 @@
+appId: app.linearBuckets
+productName: Linear Buckets
+copyright: Copyright © 2026 Jordan Tryon
+directories:
+  buildResources: build
+  output: dist
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc,pnpm-lock.yaml}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+asarUnpack:
+  - resources/**
+mac:
+  category: public.app-category.productivity
+  icon: build/icon.icns
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+  entitlementsInherit: build/entitlements.mac.plist
+  extendInfo:
+    NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
+    NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
+  notarize: false
+dmg:
+  title: Linear Buckets ${version}
+  artifactName: LinearBuckets-${version}-${arch}.${ext}
+  window:
+    width: 540
+    height: 380
+win:
+  icon: build/icon.ico
+  executableName: LinearBuckets
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  artifactName: LinearBuckets-${version}-setup.${ext}
+  shortcutName: Linear Buckets
+  uninstallDisplayName: Linear Buckets
+  createDesktopShortcut: always
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  icon: build/icon.png
+  category: Utility
+  target:
+    - target: AppImage
+      arch: [x64]
+appImage:
+  artifactName: LinearBuckets-${version}.${ext}
+npmRebuild: false
+publish: null

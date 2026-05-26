@@ -1,0 +1,144 @@
+@import "tailwindcss";
+
+/* ── Linear light mode (default) ──────────────────────────────────── */
+:root,
+[data-theme="linear-light"] {
+  /* Invert gray scale: dark → light backgrounds, light → dark text */
+  --color-gray-950: #f8fafc;
+  --color-gray-900: #f1f5f9;
+  --color-gray-800: #ffffff;
+  --color-gray-700: #e2e8f0;
+  --color-gray-600: #cbd5e1;
+  --color-gray-500: #64748b;
+  --color-gray-400: #475569;
+  --color-gray-300: #334155;
+  --color-gray-200: #1e293b;
+  --color-gray-100: #0f172a;
+  /* Linear's signature indigo-blue */
+  --accent-300: #a5aadc;
+  --accent-400: #8187d4;
+  --accent-500: #5e6ad2;
+  --accent-600: #4b56c0;
+}
+
+/* ── Linear dark mode ─────────────────────────────────────────────── */
+[data-theme="linear-dark"] {
+  --color-gray-950: #0d0e11;
+  --color-gray-900: #141518;
+  --color-gray-800: #1c1d21;
+  --color-gray-700: #26272c;
+  --color-gray-600: #313237;
+  --color-gray-500: #6b7280;
+  --color-gray-400: #9da4ae;
+  --color-gray-300: #c9cdd3;
+  --color-gray-200: #e2e4e9;
+  --color-gray-100: #f0f1f3;
+  --accent-300: #a5aadc;
+  --accent-400: #8187d4;
+  --accent-500: #5e6ad2;
+  --accent-600: #4b56c0;
+}
+
+/* ── Dark accent themes (keep standard dark gray scale) ───────────── */
+[data-theme="violet"] {
+  --color-gray-950: #030712;
+  --color-gray-900: #111827;
+  --color-gray-800: #1f2937;
+  --color-gray-700: #374151;
+  --color-gray-600: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-400: #9ca3af;
+  --color-gray-300: #d1d5db;
+  --color-gray-200: #e5e7eb;
+  --color-gray-100: #f3f4f6;
+  --accent-300: #c4b5fd;
+  --accent-400: #a78bfa;
+  --accent-500: #8b5cf6;
+  --accent-600: #7c3aed;
+}
+[data-theme="rose"] {
+  --color-gray-950: #030712;
+  --color-gray-900: #111827;
+  --color-gray-800: #1f2937;
+  --color-gray-700: #374151;
+  --color-gray-600: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-400: #9ca3af;
+  --color-gray-300: #d1d5db;
+  --color-gray-200: #e5e7eb;
+  --color-gray-100: #f3f4f6;
+  --accent-300: #fda4af;
+  --accent-400: #fb7185;
+  --accent-500: #f43f5e;
+  --accent-600: #e11d48;
+}
+[data-theme="emerald"] {
+  --color-gray-950: #030712;
+  --color-gray-900: #111827;
+  --color-gray-800: #1f2937;
+  --color-gray-700: #374151;
+  --color-gray-600: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-400: #9ca3af;
+  --color-gray-300: #d1d5db;
+  --color-gray-200: #e5e7eb;
+  --color-gray-100: #f3f4f6;
+  --accent-300: #6ee7b7;
+  --accent-400: #34d399;
+  --accent-500: #10b981;
+  --accent-600: #059669;
+}
+[data-theme="amber"] {
+  --color-gray-950: #030712;
+  --color-gray-900: #111827;
+  --color-gray-800: #1f2937;
+  --color-gray-700: #374151;
+  --color-gray-600: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-400: #9ca3af;
+  --color-gray-300: #d1d5db;
+  --color-gray-200: #e5e7eb;
+  --color-gray-100: #f3f4f6;
+  --accent-300: #fcd34d;
+  --accent-400: #fbbf24;
+  --accent-500: #f59e0b;
+  --accent-600: #d97706;
+}
+[data-theme="cyan"] {
+  --color-gray-950: #030712;
+  --color-gray-900: #111827;
+  --color-gray-800: #1f2937;
+  --color-gray-700: #374151;
+  --color-gray-600: #4b5563;
+  --color-gray-500: #6b7280;
+  --color-gray-400: #9ca3af;
+  --color-gray-300: #d1d5db;
+  --color-gray-200: #e5e7eb;
+  --color-gray-100: #f3f4f6;
+  --accent-300: #67e8f9;
+  --accent-400: #22d3ee;
+  --accent-500: #06b6d4;
+  --accent-600: #0891b2;
+}
+
+/* ── Accent utility classes ────────────────────────────────────────── */
+.bg-accent-500        { background-color: var(--accent-500); }
+.bg-accent-600        { background-color: var(--accent-600); }
+.bg-accent-500\/20    { background-color: color-mix(in srgb, var(--accent-500) 20%, transparent); }
+.hover\:bg-accent-500:hover { background-color: var(--accent-500); }
+
+.text-accent-300      { color: var(--accent-300); }
+.text-accent-400      { color: var(--accent-400); }
+.hover\:text-accent-300:hover { color: var(--accent-300); }
+
+.border-accent-500    { border-color: var(--accent-500); }
+.border-accent-500\/40 { border-color: color-mix(in srgb, var(--accent-500) 40%, transparent); }
+.border-accent-500\/50 { border-color: color-mix(in srgb, var(--accent-500) 50%, transparent); }
+.border-accent-500\/60 { border-color: color-mix(in srgb, var(--accent-500) 60%, transparent); }
+
+.focus\:ring-accent-500:focus { --tw-ring-color: var(--accent-500); }
+
+body {
+  overflow: hidden;
+  user-select: none;
+}
