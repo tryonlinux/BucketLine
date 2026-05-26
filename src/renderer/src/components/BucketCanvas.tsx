@@ -89,7 +89,7 @@ interface ContextMenuState {
 }
 
 export function BucketCanvas() {
-  const { selectedTeam, labels, addDraftCard, removeDraftCard, draftCards, lastRefreshTime, filters } = useAppStore()
+  const { selectedTeam, labels, addDraftCard, removeDraftCard, lastRefreshTime, filters } = useAppStore()
   const { moveToLabel, addLabel, removeLabel, setDragging, refresh } = useLinear()
   const transformRef = useRef<ReactZoomPanPinchContentRef>(null)
   const [scale, setScale] = useState(1)
@@ -272,8 +272,8 @@ export function BucketCanvas() {
           </button>
         </div>
 
-        <div className="absolute bottom-4 left-4 text-[11px] text-gray-700 pointer-events-none">
-          Hold <kbd className="bg-gray-800 border border-gray-700 rounded px-1 py-0.5 text-gray-500">Space</kbd> + drag to pan · Scroll to zoom
+        <div className="absolute bottom-4 left-4 text-[11px] text-gray-400 pointer-events-none">
+          Hold <kbd className="bg-gray-700 border border-gray-600 rounded px-1 py-0.5 text-gray-400">Space</kbd> + drag to pan · Scroll to zoom
         </div>
       </div>
 

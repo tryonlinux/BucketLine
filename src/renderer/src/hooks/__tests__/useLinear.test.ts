@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderHook, act } from '@testing-library/react'
 import { useLinear } from '../useLinear'
 import { useAppStore } from '../../store/appStore'
-import type { LinearIssue, LinearLabel, LinearTeam } from '../../../../../preload/index.d'
+import type { LinearIssue, LinearLabel, LinearTeam } from '../../../../preload/index.d'
 
 const mockLabel = (id: string, name = `Label ${id}`): LinearLabel => ({ id, name, color: '#ff0000' })
 
@@ -18,7 +18,7 @@ const mockIssue = (id: string, labelIds: string[] = []): LinearIssue => ({
   stateId: 'state-started',
   state: { id: 'state-started', name: 'In Progress', type: 'started', color: '#000' },
   labelIds,
-  labels: labelIds.map(mockLabel),
+  labels: labelIds.map((id) => mockLabel(id)),
   project: null,
 })
 

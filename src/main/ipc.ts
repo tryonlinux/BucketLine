@@ -27,6 +27,11 @@ function loadApiKey(): string | null {
     try {
       return safeStorage.decryptString(Buffer.from(raw, 'base64'))
     } catch {
+      // Decryption failed — app identity changed (e.g. Electron update, or dev vs
+      // production mismatch). Clear the stale entry so the user is prompted to
+      // re-enter rather than silently failing on every launch.
+      store.delete('apiKey')
+      store.delete('apiKeyEncrypted')
       return null
     }
   }

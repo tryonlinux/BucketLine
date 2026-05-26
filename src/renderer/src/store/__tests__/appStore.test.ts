@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useAppStore } from '../appStore'
-import type { LinearIssue, LinearLabel, LinearTeam } from '../../../../../preload/index.d'
+import type { LinearIssue, LinearLabel, LinearTeam } from '../../../../preload/index.d'
 
 const mockLabel = (id: string, name = `Label ${id}`): LinearLabel => ({
   id, name, color: '#ff0000',
