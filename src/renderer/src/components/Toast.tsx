@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { create } from 'zustand'
 
 interface ToastItem {
@@ -42,10 +41,6 @@ export function Toaster() {
 }
 
 function ToastItem({ toast: t, onDismiss }: { toast: ToastItem; onDismiss: () => void }) {
-  useEffect(() => {
-    return () => {}
-  }, [])
-
   return (
     <div
       className={`flex items-center gap-3 px-4 py-2.5 rounded-lg shadow-xl shadow-black/40 text-[13px] pointer-events-auto cursor-default select-none border ${

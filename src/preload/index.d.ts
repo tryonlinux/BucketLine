@@ -1,4 +1,3 @@
-import { ElectronAPI } from '@electron-toolkit/preload'
 
 export interface IpcResponse<T> {
   data?: T
@@ -61,17 +60,16 @@ export interface BucketPosition {
 
 declare global {
   interface Window {
-    electron: ElectronAPI
+    electron: { process: { platform: string } }
     linear: {
-      getApiKey(): Promise<string | null>
       setApiKey(key: string): Promise<void>
       clearApiKey(): Promise<void>
+      restoreAuth(): Promise<boolean>
       validateKey(key: string): Promise<IpcResponse<LinearUser>>
       getTeams(): Promise<IpcResponse<LinearTeam[]>>
       getIssues(teamId: string, excludeStateTypes?: string[]): Promise<IpcResponse<{ issues: LinearIssue[]; labels: LinearLabel[] }>>
       updateIssueLabels(
         issueId: string,
-        currentLabelIds: string[],
         addLabelIds: string[],
         removeLabelIds: string[]
       ): Promise<IpcResponse<{ success: boolean; labelIds: string[] }>>

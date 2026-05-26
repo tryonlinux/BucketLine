@@ -35,9 +35,9 @@ win:
   executableName: LinearBuckets
   target:
     - target: nsis
-      arch: [x64]
+      arch: [x64, arm64]
 nsis:
-  artifactName: LinearBuckets-${version}-setup.${ext}
+  artifactName: LinearBuckets-${version}-${arch}-setup.${ext}
   shortcutName: Linear Buckets
   uninstallDisplayName: Linear Buckets
   createDesktopShortcut: always
@@ -48,8 +48,11 @@ linux:
   category: Utility
   target:
     - target: AppImage
-      arch: [x64]
+      arch: [x64, arm64]
 appImage:
-  artifactName: LinearBuckets-${version}.${ext}
+  artifactName: LinearBuckets-${version}-${arch}.${ext}
 npmRebuild: false
-publish: null
+publish:
+  provider: github
+  owner: tryonlinux
+  repo: linear-buckets

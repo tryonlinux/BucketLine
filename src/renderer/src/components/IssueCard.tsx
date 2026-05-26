@@ -46,6 +46,7 @@ function ProjectChip({ project }: { project: LinearProject }) {
 interface Props {
   issue: LinearIssue
   bucketLabelId: string | null   // null = Unlabeled bucket, 'draft' = Draft bucket
+  draftId?: string               // only for draft cards — used for unique drag ID and data
   isDraft?: boolean
   onRemove?: () => void
   onContextMenu?: (e: React.MouseEvent) => void
@@ -53,11 +54,11 @@ interface Props {
   isOverlay?: boolean
 }
 
-export function IssueCard({ issue, bucketLabelId, isDraft, onRemove, onContextMenu, isOverlay }: Props) {
-  const draggableId = `${issue.id}:${bucketLabelId ?? 'unlabeled'}`
+export function IssueCard({ issue, bucketLabelId, draftId, isDraft, onRemove, onContextMenu, isOverlay }: Props) {
+  const draggableId = draftId ? `${draftId}:draft` : `${issue.id}:${bucketLabelId ?? 'unlabeled'}`
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: draggableId,
-    data: { issue, sourceLabelId: bucketLabelId },
+    data: { issue, sourceLabelId: bucketLabelId, draftId },
     disabled: isOverlay,
   })
 

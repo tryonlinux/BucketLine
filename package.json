@@ -4,7 +4,11 @@
   "description": "Visual label management for Linear — drag issues between label buckets on an infinite canvas",
   "main": "./out/main/index.js",
   "author": "Jordan Tryon",
+  "license": "MIT",
   "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "format": "prettier --write .",
     "lint": "eslint --cache .",
     "typecheck:node": "tsc --noEmit -p tsconfig.node.json --composite false",
@@ -27,6 +31,7 @@
     "@electron-toolkit/utils": "^4.0.0",
     "@linear/sdk": "^86.0.0",
     "electron-store": "^11.0.2",
+    "electron-updater": "^6.8.3",
     "react-markdown": "^10.1.0",
     "react-zoom-pan-pinch": "^4.0.3",
     "zustand": "^5.0.13"

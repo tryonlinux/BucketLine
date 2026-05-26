@@ -15,9 +15,8 @@ interface Filters {
 
 interface AppState {
   // Auth
-  apiKey: string | null
-  currentUser: { id: string; name: string; email: string } | null
-  setAuth: (apiKey: string, user: { id: string; name: string; email: string }) => void
+  isAuthenticated: boolean
+  setAuth: () => void
   clearAuth: () => void
 
   // Project
@@ -58,17 +57,18 @@ interface AppState {
   getAllStates: () => LinearState[]
 }
 
+const DEFAULT_FILTERS: Filters = { hiddenStateTypes: ['completed', 'canceled'], hiddenLabelIds: [], priorities: [] }
+
 export const useAppStore = create<AppState>((set, get) => ({
   // Auth
-  apiKey: null,
-  currentUser: null,
-  setAuth: (apiKey, user) => set({ apiKey, currentUser: user }),
-  clearAuth: () => set({ apiKey: null, currentUser: null }),
+  isAuthenticated: false,
+  setAuth: () => set({ isAuthenticated: true }),
+  clearAuth: () => set({ isAuthenticated: false }),
 
   // Project
   selectedTeam: null,
   setSelectedTeam: (project) =>
-    set({ selectedTeam: project, issues: [], labels: [], loadError: null, filters: { hiddenStateTypes: ['completed', 'canceled'], hiddenLabelIds: [], priorities: [] } }),
+    set({ selectedTeam: project, issues: [], labels: [], loadError: null, filters: DEFAULT_FILTERS }),
 
   // Issues + labels
   issues: [],
@@ -98,37 +98,27 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   removeLabelFromIssue: (issueId, labelId) =>
     set((state) => {
-      const updated = state.issues.map((issue) =>
-        issue.id === issueId
-          ? {
-              ...issue,
-              labelIds: issue.labelIds.filter((id) => id !== labelId),
-              labels: issue.labels.filter((l) => l.id !== labelId),
-            }
-          : issue
-      )
-      const changedIssue = updated.find((i) => i.id === issueId)
+      const existing = state.issues.find((i) => i.id === issueId)
+      if (!existing) return {}
+      const newIssue = {
+        ...existing,
+        labelIds: existing.labelIds.filter((id) => id !== labelId),
+        labels: existing.labels.filter((l) => l.id !== labelId),
+      }
       return {
-        issues: updated,
-        draftCards: changedIssue
-          ? state.draftCards.map((d) => d.sourceIssueId === issueId ? { ...d, issue: changedIssue } : d)
-          : state.draftCards,
+        issues: state.issues.map((i) => (i.id === issueId ? newIssue : i)),
+        draftCards: state.draftCards.map((d) => (d.sourceIssueId === issueId ? { ...d, issue: newIssue } : d)),
       }
     }),
 
   rollbackIssueLabelChange: (issueId, previousLabels) =>
     set((state) => {
-      const rolledBack = state.issues.map((issue) =>
-        issue.id === issueId
-          ? { ...issue, labels: previousLabels, labelIds: previousLabels.map((l) => l.id) }
-          : issue
-      )
-      const changedIssue = rolledBack.find((i) => i.id === issueId)
+      const existing = state.issues.find((i) => i.id === issueId)
+      if (!existing) return {}
+      const newIssue = { ...existing, labels: previousLabels, labelIds: previousLabels.map((l) => l.id) }
       return {
-        issues: rolledBack,
-        draftCards: changedIssue
-          ? state.draftCards.map((d) => d.sourceIssueId === issueId ? { ...d, issue: changedIssue } : d)
-          : state.draftCards,
+        issues: state.issues.map((i) => (i.id === issueId ? newIssue : i)),
+        draftCards: state.draftCards.map((d) => (d.sourceIssueId === issueId ? { ...d, issue: newIssue } : d)),
       }
     }),
 
@@ -143,16 +133,16 @@ export const useAppStore = create<AppState>((set, get) => ({
   bumpRefreshTime: () => set({ lastRefreshTime: Date.now() }),
 
   // Filters
-  filters: { hiddenStateTypes: ['completed', 'canceled'], hiddenLabelIds: [], priorities: [] },
+  filters: DEFAULT_FILTERS,
   setFilters: (partial) =>
     set((state) => ({ filters: { ...state.filters, ...partial } })),
-  clearFilters: () => set({ filters: { hiddenStateTypes: ['completed', 'canceled'], hiddenLabelIds: [], priorities: [] } }),
+  clearFilters: () => set({ filters: DEFAULT_FILTERS }),
 
   // Derived selectors
   getFilteredIssues: () => {
     const { issues, filters } = get()
-    const hiddenTypes = new Set(filters.hiddenStateTypes ?? ['completed', 'canceled'])
-    const hiddenLabels = new Set(filters.hiddenLabelIds ?? [])
+    const hiddenTypes = new Set(filters.hiddenStateTypes)
+    const hiddenLabels = new Set(filters.hiddenLabelIds)
     return issues.filter((issue) => {
       if (issue.state && hiddenTypes.has(issue.state.type)) return false
       if (hiddenLabels.size > 0 && issue.labelIds.length > 0 && issue.labelIds.every((id) => hiddenLabels.has(id))) return false

@@ -58,8 +58,7 @@ export function ContextMenu({
   }, [onClose])
 
   const isDraftCard = bucketLabelId === 'draft'
-  const showMove = bucketLabelId !== null && !isDraftCard
-  const showRemove = bucketLabelId !== null && !isDraftCard
+  const showMoveAndRemove = bucketLabelId !== null && !isDraftCard
 
   // Labels available for "Move to" — exclude the current bucket label
   const moveLabels = labels.filter((l) => l.id !== bucketLabelId)
@@ -96,7 +95,7 @@ export function ContextMenu({
       <Separator />
 
       {/* Move to bucket */}
-      {showMove && (
+      {showMoveAndRemove && (
         <MenuItem
           label="Move to bucket"
           hasSubmenu
@@ -145,7 +144,7 @@ export function ContextMenu({
       )}
 
       {/* Remove from bucket */}
-      {showRemove && (
+      {showMoveAndRemove && (
         <MenuItem
           label="Remove from bucket"
           danger

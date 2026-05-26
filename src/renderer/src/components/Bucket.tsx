@@ -14,7 +14,7 @@ interface Props {
   onPositionChange: (pos: BucketPosition) => void
   onPositionCommit: (pos: BucketPosition) => void
   onHeightChange: (height: number) => void
-  onContextMenu: (e: React.MouseEvent, issue: LinearIssue, bucketLabelId: string | null) => void
+  onContextMenu: (e: React.MouseEvent, issue: LinearIssue, bucketLabelId: string | null, draftId?: string) => void
 }
 
 const DEFAULT_WIDTH = 580
@@ -234,9 +234,10 @@ export function Bucket({ labelId, label, position, onPositionChange, onPositionC
                   key={draft.id}
                   issue={draft.issue}
                   bucketLabelId="draft"
+                  draftId={draft.id}
                   isDraft
                   onRemove={() => removeDraftCard(draft.id)}
-                  onContextMenu={(e) => onContextMenu(e, draft.issue, 'draft')}
+                  onContextMenu={(e) => onContextMenu(e, draft.issue, 'draft', draft.id)}
                 />
               ))
             )
@@ -250,7 +251,7 @@ export function Bucket({ labelId, label, position, onPositionChange, onPositionC
                 key={issue.id}
                 issue={issue}
                 bucketLabelId={labelId}
-                onRemove={() => removeLabel(issue, labelId!)}
+                onRemove={labelId !== null ? () => removeLabel(issue, labelId) : undefined}
                 onContextMenu={(e) => onContextMenu(e, issue, labelId)}
               />
             ))

@@ -1,6 +1,10 @@
 node_modules
 dist
 out
+coverage
+.claude
+
 .DS_Store
 .eslintcache
+*.tsbuildinfo
 *.log*

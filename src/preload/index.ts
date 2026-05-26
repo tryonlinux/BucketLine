@@ -1,13 +1,17 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import { electronAPI } from '@electron-toolkit/preload'
+
+// Minimal electron bridge — only expose what the renderer actually needs
+const electronBridge = {
+  process: { platform: process.platform },
+}
 
 const linear = {
   // Key storage
-  getApiKey: (): Promise<string | null> => ipcRenderer.invoke('linear:getApiKey'),
   setApiKey: (key: string): Promise<void> => ipcRenderer.invoke('linear:setApiKey', key),
   clearApiKey: (): Promise<void> => ipcRenderer.invoke('linear:clearApiKey'),
 
-  // Auth
+  // Auth — restoreAuth validates the stored key without exposing it to the renderer
+  restoreAuth: (): Promise<boolean> => ipcRenderer.invoke('linear:restoreAuth'),
   validateKey: (key: string) => ipcRenderer.invoke('linear:validateKey', key),
 
   // Teams
@@ -17,8 +21,8 @@ const linear = {
   getIssues: (teamId: string, excludeStateTypes?: string[]) => ipcRenderer.invoke('linear:getIssues', teamId, excludeStateTypes),
 
   // Mutations
-  updateIssueLabels: (issueId: string, currentLabelIds: string[], addLabelIds: string[], removeLabelIds: string[]) =>
-    ipcRenderer.invoke('linear:updateIssueLabels', issueId, currentLabelIds, addLabelIds, removeLabelIds),
+  updateIssueLabels: (issueId: string, addLabelIds: string[], removeLabelIds: string[]) =>
+    ipcRenderer.invoke('linear:updateIssueLabels', issueId, addLabelIds, removeLabelIds),
   createIssue: (input: { teamId: string; title: string; description?: string; labelIds?: string[]; stateId?: string; priority?: number }) =>
     ipcRenderer.invoke('linear:createIssue', input),
 
@@ -41,14 +45,14 @@ const linear = {
 
 if (process.contextIsolated) {
   try {
-    contextBridge.exposeInMainWorld('electron', electronAPI)
+    contextBridge.exposeInMainWorld('electron', electronBridge)
     contextBridge.exposeInMainWorld('linear', linear)
   } catch (error) {
     console.error(error)
   }
 } else {
   // @ts-ignore (define in dts)
-  window.electron = electronAPI
+  window.electron = electronBridge
   // @ts-ignore (define in dts)
   window.linear = linear
 }

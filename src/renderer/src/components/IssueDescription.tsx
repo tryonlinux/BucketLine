@@ -15,9 +15,11 @@ export function IssueDescription({ issueId, anchorEl, onClose }: Props) {
 
   // Fetch description on mount
   useEffect(() => {
+    let cancelled = false
     window.linear.getIssueDescription(issueId).then((res) => {
-      setDescription(res.data?.description ?? null)
+      if (!cancelled) setDescription(res.data?.description ?? null)
     })
+    return () => { cancelled = true }
   }, [issueId])
 
   // Close on click-outside or Escape

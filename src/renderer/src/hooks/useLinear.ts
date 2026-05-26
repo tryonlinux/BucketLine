@@ -26,8 +26,7 @@ export function useLinear() {
     }
     // Mirror the active filter: don't fetch state types the user has hidden
     const { filters } = useAppStore.getState()
-    const excludeStateTypes = ['completed', 'canceled'].filter((t) => filters.hiddenStateTypes.includes(t))
-    const result = await window.linear.getIssues(selectedTeam.id, excludeStateTypes)
+    const result = await window.linear.getIssues(selectedTeam.id, filters.hiddenStateTypes)
     if (result.error || !result.data) return
 
     // Merge silently — don't trigger loading state
@@ -56,12 +55,7 @@ export function useLinear() {
   const addLabel = useCallback(async (issue: LinearIssue, label: LinearLabel) => {
     // Optimistic update
     addLabelToIssue(issue.id, label)
-    const result = await window.linear.updateIssueLabels(
-      issue.id,
-      issue.labelIds,
-      [label.id],
-      []
-    )
+    const result = await window.linear.updateIssueLabels(issue.id, [label.id], [])
     if (result.error) {
       rollbackIssueLabelChange(issue.id, issue.labels)
       toast(`Failed to add label: ${result.error}`)
@@ -73,12 +67,7 @@ export function useLinear() {
   const removeLabel = useCallback(async (issue: LinearIssue, labelId: string) => {
     const previousLabels = issue.labels
     removeLabelFromIssue(issue.id, labelId)
-    const result = await window.linear.updateIssueLabels(
-      issue.id,
-      issue.labelIds,
-      [],
-      [labelId]
-    )
+    const result = await window.linear.updateIssueLabels(issue.id, [], [labelId])
     if (result.error) {
       rollbackIssueLabelChange(issue.id, previousLabels)
       toast(`Failed to remove label: ${result.error}`)
@@ -92,7 +81,6 @@ export function useLinear() {
     if (sourceLabelId) removeLabelFromIssue(issue.id, sourceLabelId)
     const result = await window.linear.updateIssueLabels(
       issue.id,
-      issue.labelIds,
       [targetLabel.id],
       sourceLabelId ? [sourceLabelId] : []
     )

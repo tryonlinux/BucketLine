@@ -36,7 +36,7 @@ function ThemePicker({ theme, onChange }: { theme: string; onChange: (t: string)
 }
 
 function App(): React.JSX.Element {
-  const { apiKey, setAuth, clearAuth, selectedTeam, isLoading, loadError, setLoadError } = useAppStore()
+  const { isAuthenticated, setAuth, clearAuth, selectedTeam, isLoading, loadError, setLoadError } = useAppStore()
   const { loadIssues } = useLinear()
   const [checking, setChecking] = useState(true)
   const [theme, setThemeState] = useState(() => localStorage.getItem('theme') ?? 'linear-light')
@@ -49,11 +49,8 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     async function restore() {
-      const stored = await window.linear.getApiKey()
-      if (stored) {
-        const result = await window.linear.validateKey(stored)
-        if (result.data) setAuth(stored, result.data)
-      }
+      const authenticated = await window.linear.restoreAuth()
+      if (authenticated) setAuth()
       setChecking(false)
     }
     restore()
@@ -78,7 +75,7 @@ function App(): React.JSX.Element {
     )
   }
 
-  if (!apiKey) return <ApiKeySetup />
+  if (!isAuthenticated) return <ApiKeySetup />
 
   return (
     <div className="h-screen bg-gray-950 flex flex-col text-gray-100 overflow-hidden">
@@ -86,7 +83,7 @@ function App(): React.JSX.Element {
       <header
         className="flex items-center justify-center h-10 bg-gray-900 shrink-0"
         style={{
-          paddingLeft: navigator.platform.startsWith('Mac') ? 80 : 16,
+          paddingLeft: window.electron.process.platform === 'darwin' ? 80 : 16,
           WebkitAppRegion: 'drag',
         } as React.CSSProperties}
       >

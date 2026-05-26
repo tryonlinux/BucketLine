@@ -77,6 +77,7 @@ function preventOverlap(
 interface ActiveDrag {
   issue: LinearIssue
   sourceLabelId: string | null
+  draftId?: string
 }
 
 interface ContextMenuState {
@@ -84,10 +85,11 @@ interface ContextMenuState {
   y: number
   issue: LinearIssue
   bucketLabelId: string | null
+  draftId?: string
 }
 
 export function BucketCanvas() {
-  const { selectedTeam, labels, addDraftCard, removeDraftCard, draftCards, lastRefreshTime } = useAppStore()
+  const { selectedTeam, labels, addDraftCard, removeDraftCard, draftCards, lastRefreshTime, filters } = useAppStore()
   const { moveToLabel, addLabel, removeLabel, setDragging, refresh } = useLinear()
   const transformRef = useRef<ReactZoomPanPinchContentRef>(null)
   const [scale, setScale] = useState(1)
@@ -147,16 +149,16 @@ export function BucketCanvas() {
     transformRef.current?.resetTransform()
   }
 
-  function handleOpenContextMenu(e: React.MouseEvent, issue: LinearIssue, bucketLabelId: string | null) {
+  function handleOpenContextMenu(e: React.MouseEvent, issue: LinearIssue, bucketLabelId: string | null, draftId?: string) {
     e.preventDefault()
     e.stopPropagation()
-    setContextMenu({ x: e.clientX, y: e.clientY, issue, bucketLabelId })
+    setContextMenu({ x: e.clientX, y: e.clientY, issue, bucketLabelId, draftId })
   }
 
   function handleDragStart(e: DragStartEvent) {
     setContextMenu(null)
-    const { issue, sourceLabelId } = e.active.data.current as ActiveDrag
-    setActiveDrag({ issue, sourceLabelId })
+    const { issue, sourceLabelId, draftId } = e.active.data.current as ActiveDrag
+    setActiveDrag({ issue, sourceLabelId, draftId })
     setDragging(true)
   }
 
@@ -176,10 +178,9 @@ export function BucketCanvas() {
     if (!targetLabel) return
 
     if (drag.sourceLabelId === 'draft') {
-      // Draft card drop: add label to source issue + consume the draft
-      const draft = draftCards.find((d) => d.sourceIssueId === drag.issue.id)
+      // Draft card drop: add label to source issue + consume the specific draft
       addLabel(drag.issue, targetLabel)
-      if (draft) removeDraftCard(draft.id)
+      if (drag.draftId) removeDraftCard(drag.draftId)
       return
     }
 
@@ -187,9 +188,10 @@ export function BucketCanvas() {
     moveToLabel(drag.issue, targetLabel, drag.sourceLabelId)
   }
 
+  const hiddenLabels = new Set(filters.hiddenLabelIds)
   const allBuckets = [
     { id: 'unlabeled', label: undefined },
-    ...labels.map((l) => ({ id: l.id, label: l })),
+    ...labels.filter((l) => !hiddenLabels.has(l.id)).map((l) => ({ id: l.id, label: l })),
     { id: 'draft', label: undefined },
   ]
 
@@ -305,8 +307,7 @@ export function BucketCanvas() {
           })}
           onRemove={() => {
             if (contextMenu.bucketLabelId === 'draft') {
-              const draft = draftCards.find((d) => d.sourceIssueId === contextMenu.issue.id)
-              if (draft) removeDraftCard(draft.id)
+              if (contextMenu.draftId) removeDraftCard(contextMenu.draftId)
             } else {
               removeLabel(contextMenu.issue, contextMenu.bucketLabelId!)
             }

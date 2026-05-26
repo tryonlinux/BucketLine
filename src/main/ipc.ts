@@ -4,6 +4,11 @@ import Store from 'electron-store'
 
 const store = new Store()
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+function isValidId(id: string): boolean {
+  return UUID_RE.test(id)
+}
+
 function storeApiKey(key: string): void {
   if (safeStorage.isEncryptionAvailable()) {
     store.set('apiKey', safeStorage.encryptString(key).toString('base64'))
@@ -37,9 +42,21 @@ function getClient(): LinearClient {
 
 export function registerIpcHandlers(): void {
   // ── API Key storage ──────────────────────────────────────────────────────────
-  ipcMain.handle('linear:getApiKey', () => loadApiKey())
   ipcMain.handle('linear:setApiKey', (_e, key: string) => storeApiKey(key))
   ipcMain.handle('linear:clearApiKey', () => { store.delete('apiKey'); store.delete('apiKeyEncrypted') })
+
+  // ── Restore auth on launch — validates stored key, returns boolean ──────────
+  ipcMain.handle('linear:restoreAuth', async () => {
+    const key = loadApiKey()
+    if (!key) return false
+    try {
+      const client = new LinearClient({ apiKey: key })
+      await client.viewer
+      return true
+    } catch {
+      return false
+    }
+  })
 
   // ── Validate key ─────────────────────────────────────────────────────────────
   ipcMain.handle('linear:validateKey', async (_e, key: string) => {
@@ -150,7 +167,7 @@ export function registerIpcHandlers(): void {
   // edits by other users don't get silently clobbered.
   ipcMain.handle(
     'linear:updateIssueLabels',
-    async (_e, issueId: string, _currentLabelIds: string[], addLabelIds: string[], removeLabelIds: string[]) => {
+    async (_e, issueId: string, addLabelIds: string[], removeLabelIds: string[]) => {
       try {
         const client = getClient()
         const issue = await client.issue(issueId)
@@ -175,7 +192,8 @@ export function registerIpcHandlers(): void {
         const client = getClient()
         const payload = await client.createIssue(input)
         const issue = await payload.issue
-        return { data: { id: issue?.id, identifier: issue?.identifier, url: issue?.url } }
+        if (!issue) return { error: 'Issue creation returned no issue' }
+        return { data: { id: issue.id, identifier: issue.identifier, url: issue.url } }
       } catch (e: unknown) {
         return { error: (e as Error).message }
       }
@@ -183,19 +201,32 @@ export function registerIpcHandlers(): void {
   )
 
   // ── Bucket layout persistence ─────────────────────────────────────────────────
-  ipcMain.handle('linear:getBucketPositions', (_e, teamId: string) =>
-    store.get(`bucketPositions.${teamId}`, {})
-  )
+  ipcMain.handle('linear:getBucketPositions', (_e, teamId: string) => {
+    if (!isValidId(teamId)) return {}
+    return store.get(`bucketPositions.${teamId}`, {})
+  })
   ipcMain.handle(
     'linear:setBucketPositions',
-    (_e, teamId: string, positions: Record<string, { x: number; y: number }>) =>
+    (_e, teamId: string, positions: Record<string, { x: number; y: number }>) => {
+      if (!isValidId(teamId)) return
       store.set(`bucketPositions.${teamId}`, positions)
+    }
   )
 
   // ── Last selected team ────────────────────────────────────────────────────────
   ipcMain.handle('linear:getLastTeam', () => store.get('lastTeam', null))
-  ipcMain.handle('linear:setLastTeam', (_e, teamId: string) => store.set('lastTeam', teamId))
+  ipcMain.handle('linear:setLastTeam', (_e, teamId: string) => {
+    if (!isValidId(teamId)) return
+    store.set('lastTeam', teamId)
+  })
 
   // ── Open URL in system browser ────────────────────────────────────────────────
-  ipcMain.handle('linear:openExternal', (_e, url: string) => shell.openExternal(url))
+  ipcMain.handle('linear:openExternal', async (_e, url: string) => {
+    try {
+      const { protocol } = new URL(url)
+      if (protocol === 'https:' || protocol === 'http:') {
+        return await shell.openExternal(url)
+      }
+    } catch { /* invalid URL — ignore */ }
+  })
 }

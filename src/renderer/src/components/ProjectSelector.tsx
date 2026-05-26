@@ -26,12 +26,14 @@ export function ProjectSelector({ onClearKey }: Props) {
       const lastId = await window.linear.getLastTeam()
       if (lastId && result.data) {
         const last = result.data.find(t => t.id === lastId)
-        if (last) selectTeam(last)
+        if (last) {
+          setSelectedTeam(last)
+          await loadIssues(last.id)
+        }
       }
     }
     fetchTeams()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [setSelectedTeam, loadIssues])
 
   useEffect(() => {
     function handler(e: MouseEvent) {

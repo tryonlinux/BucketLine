@@ -20,8 +20,14 @@ export function ApiKeySetup() {
       return
     }
 
-    await window.linear.setApiKey(trimmed)
-    setAuth(trimmed, result.data)
+    try {
+      await window.linear.setApiKey(trimmed)
+    } catch {
+      setError('Failed to save API key securely. Please try again.')
+      setLoading(false)
+      return
+    }
+    setAuth()
     setLoading(false)
   }
 
