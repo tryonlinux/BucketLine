@@ -95,6 +95,12 @@ jobs:
           merge-multiple: true
           path: release-files
 
+      - name: Generate checksums
+        run: |
+          cd release-files
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - run: |
           gh release create "$TAG" \
             --repo "$GITHUB_REPOSITORY" \

@@ -46,7 +46,7 @@ app.whenReady().then(() => {
   electronApp.setAppUserModelId('app.linearBuckets')
 
   if (process.platform === 'darwin') {
-    app.dock.setIcon(icon)
+    app.dock?.setIcon(icon)
   }
 
   app.on('browser-window-created', (_, window) => {
