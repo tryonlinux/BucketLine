@@ -41,7 +41,7 @@ export function ApiKeySetup() {
         {/* Logo / title */}
         <div className="text-center mb-10">
           <div className="text-4xl mb-3">🪣</div>
-          <h1 className="text-2xl font-semibold text-gray-100">Linear Buckets</h1>
+          <h1 className="text-2xl font-semibold text-gray-100">BucketLine</h1>
           <p className="text-gray-400 mt-1 text-sm">
             Connect your Linear workspace to get started
           </p>

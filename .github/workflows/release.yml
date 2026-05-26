@@ -104,7 +104,7 @@ jobs:
       - run: |
           gh release create "$TAG" \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Linear Buckets $TAG" \
+            --title "BucketLine $TAG" \
             --target "$COMMIT" \
             --generate-notes \
             release-files/*

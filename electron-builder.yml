@@ -1,5 +1,5 @@
-appId: app.linearBuckets
-productName: Linear Buckets
+appId: app.bucketline
+productName: BucketLine
 copyright: Copyright © 2026 Jordan Tryon
 directories:
   buildResources: build
@@ -25,21 +25,21 @@ mac:
     NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
   notarize: false
 dmg:
-  title: Linear Buckets ${version}
-  artifactName: LinearBuckets-${version}-${arch}.${ext}
+  title: BucketLine ${version}
+  artifactName: BucketLine-${version}-${arch}.${ext}
   window:
     width: 540
     height: 380
 win:
   icon: build/icon.ico
-  executableName: LinearBuckets
+  executableName: BucketLine
   target:
     - target: nsis
       arch: [x64, arm64]
 nsis:
-  artifactName: LinearBuckets-${version}-${arch}-setup.${ext}
-  shortcutName: Linear Buckets
-  uninstallDisplayName: Linear Buckets
+  artifactName: BucketLine-${version}-${arch}-setup.${ext}
+  shortcutName: BucketLine
+  uninstallDisplayName: BucketLine
   createDesktopShortcut: always
   oneClick: false
   allowToChangeInstallationDirectory: true
@@ -50,9 +50,9 @@ linux:
     - target: AppImage
       arch: [x64, arm64]
 appImage:
-  artifactName: LinearBuckets-${version}-${arch}.${ext}
+  artifactName: BucketLine-${version}-${arch}.${ext}
 npmRebuild: false
 publish:
   provider: github
   owner: tryonlinux
-  repo: linear-buckets
+  repo: bucketline

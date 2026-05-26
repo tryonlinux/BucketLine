@@ -1,4 +1,4 @@
-# Linear Buckets
+# BucketLine
 
 Visual label management for Linear. Drag issues between label buckets on a freeform whiteboard canvas.
 
@@ -11,7 +11,7 @@ Visual label management for Linear. Drag issues between label buckets on a freef
 
 ## What is this?
 
-Linear Buckets gives you a whiteboard where each bucket is a label. Drag an issue from one bucket to another and the label updates in Linear instantly. Useful for triaging or reorganizing a large backlog at a glance.
+BucketLine gives you a whiteboard where each bucket is a label. Drag an issue from one bucket to another and the label updates in Linear instantly. Useful for triaging or reorganizing a large backlog at a glance.
 
 - **Freeform canvas** -- pan and zoom freely; hold Space and drag to pan, scroll to zoom
 - **Moveable buckets** -- drag any bucket anywhere on the canvas; layout is saved per team
@@ -41,7 +41,7 @@ Grab the latest release for your platform from the [Releases](../../releases) pa
 ## Getting started
 
 1. Download and install the app for your platform
-2. Open Linear Buckets and enter your [Linear API key](https://linear.app/settings/api)
+2. Open BucketLine and enter your [Linear API key](https://linear.app/settings/api)
 3. Select a team -- your issues load automatically
 4. Drag issues between label buckets to reorganize
 

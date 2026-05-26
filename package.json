@@ -1,5 +1,5 @@
 {
-  "name": "linear-buckets",
+  "name": "bucketline",
   "version": "1.0.0",
   "description": "Visual label management for Linear — drag issues between label buckets on an infinite canvas",
   "main": "./out/main/index.js",

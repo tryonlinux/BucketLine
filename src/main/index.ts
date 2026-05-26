@@ -42,10 +42,10 @@ function createWindow(): void {
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
-app.setName('Linear Buckets')
+app.setName('BucketLine')
 
 app.whenReady().then(() => {
-  electronApp.setAppUserModelId('app.linearBuckets')
+  electronApp.setAppUserModelId('app.bucketline')
 
   if (process.platform === 'darwin') {
     app.dock?.setIcon(icon)

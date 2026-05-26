@@ -88,7 +88,7 @@ function App(): React.JSX.Element {
         } as React.CSSProperties}
       >
         <span className="text-sm font-medium text-gray-400 select-none tracking-wide pointer-events-none">
-          Linear Buckets
+          BucketLine
         </span>
       </header>
 

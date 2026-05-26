@@ -32,7 +32,7 @@ jobs:
           const p = m => s[m].pct
           const icon = v => v === 100 ? '✅' : '⚠️'
           const body = [
-            '<!-- linear-buckets-coverage -->',
+            '<!-- bucketline-coverage -->',
             '### Test Coverage',
             '| Statements | Branches | Functions | Lines |',
             '|---|---|---|---|',
@@ -44,7 +44,7 @@ jobs:
           PR="${{ github.event.pull_request.number }}"
           REPO="${{ github.repository }}"
           ID=$(gh api "repos/${REPO}/issues/${PR}/comments" \
-            --jq '[.[] | select(.body | contains("linear-buckets-coverage"))] | first | .id // empty')
+            --jq '[.[] | select(.body | contains("bucketline-coverage"))] | first | .id // empty')
 
           if [ -n "$ID" ]; then
             gh api "repos/${REPO}/issues/comments/${ID}" -X PATCH -f "body=$(cat /tmp/cov.md)"
