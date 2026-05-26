@@ -95,12 +95,14 @@ jobs:
           merge-multiple: true
           path: release-files
 
-      - uses: softprops/action-gh-release@v3
-        with:
-          tag_name: ${{ needs.version.outputs.tag }}
-          name: Linear Buckets ${{ needs.version.outputs.tag }}
-          target_commitish: ${{ github.sha }}
-          files: release-files/**
-          generate_release_notes: true
+      - run: |
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Linear Buckets $TAG" \
+            --target "$COMMIT" \
+            --generate-notes \
+            release-files/*
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.version.outputs.tag }}
+          COMMIT: ${{ github.sha }}
