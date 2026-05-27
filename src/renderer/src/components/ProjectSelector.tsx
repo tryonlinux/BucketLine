@@ -132,6 +132,19 @@ export function ProjectSelector({ onClearKey }: Props) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
       </button>
+
+      {/* Buy me a coffee */}
+      <div className="relative group">
+        <button
+          onClick={() => window.linear.openExternal('https://buymeacoffee.com/tryomas')}
+          className="p-1 text-gray-600 hover:text-yellow-400 transition-colors rounded-md hover:bg-gray-800 text-sm leading-none"
+        >
+          ☕
+        </button>
+        <div className="pointer-events-none absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 rounded bg-gray-800 border border-gray-700 text-[11px] text-gray-300 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity z-50">
+          Enjoying BucketLine? Buy me a coffee!
+        </div>
+      </div>
     </div>
   )
 }

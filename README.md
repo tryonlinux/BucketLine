@@ -2,6 +2,8 @@
 
 Visual label management for Linear. Drag issues between label buckets on a freeform whiteboard canvas.
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-☕-FFDD00?style=flat&labelColor=FF813F)](https://buymeacoffee.com/tryomas)
+
 ![Demo](docs/demo.gif)
 
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
@@ -82,6 +84,10 @@ npm run build:linux       # Linux AppImage (x64 + arm64)
 ## IDE setup
 
 [VS Code](https://code.visualstudio.com/) with the [ESLint](https://marketplace.visualstudio.com/items?itemName=dbaeumer.vscode-eslint) and [Prettier](https://marketplace.visualstudio.com/items?itemName=esbenp.prettier-vscode) extensions. The repo includes recommended extension and formatter settings.
+
+## Support
+
+If BucketLine saves you time, consider [buying me a coffee](https://buymeacoffee.com/tryomas) ☕
 
 ## License
 
