@@ -397,6 +397,13 @@ describe('linear:createLabel', () => {
     expect(mockLinearClient.createIssueLabel).not.toHaveBeenCalled()
   })
 
+  it('returns an error when Linear returns no label', async () => {
+    await call('linear:setApiKey', 'key')
+    mockLinearClient.createIssueLabel.mockResolvedValueOnce({ issueLabel: Promise.resolve(undefined) })
+    const result = await call('linear:createLabel', { teamId: TEAM_ID, name: 'Ready', color: '#4cb782' })
+    expect(result).toEqual({ error: 'Label creation returned no label' })
+  })
+
   it('returns the Linear error message when creation fails', async () => {
     await call('linear:setApiKey', 'key')
     mockLinearClient.createIssueLabel.mockRejectedValueOnce(new Error('duplicate label name'))
@@ -446,7 +453,13 @@ describe('hidden labels', () => {
   it('rejects non-UUID team or label IDs and stores nothing', async () => {
     await call('linear:setHiddenLabels', '../escape', [LABEL])
     await call('linear:setHiddenLabels', TEAM_A, ['not-a-uuid'])
+    await call('linear:setHiddenLabels', TEAM_A, LABEL)
     expect(Object.keys(mockStore)).toEqual([])
+  })
+
+  it('returns no hidden labels for a non-UUID team ID', async () => {
+    await call('linear:setHiddenLabels', TEAM_A, [LABEL])
+    expect(await call('linear:getHiddenLabels', '../escape')).toEqual([])
   })
 })
 
