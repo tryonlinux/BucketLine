@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { LinearTeam } from '../../../preload/index.d'
 import { useAppStore } from '../store/appStore'
 import { useLinear } from '../hooks/useLinear'
@@ -8,7 +8,7 @@ interface Props {
 }
 
 export function ProjectSelector({ onClearKey }: Props) {
-  const { selectedTeam, setSelectedTeam } = useAppStore()
+  const { selectedTeam, setSelectedTeam, setFilters } = useAppStore()
   const { loadIssues, refresh } = useLinear()
 
   const [teams, setTeams] = useState<LinearTeam[]>([])
@@ -16,6 +16,15 @@ export function ProjectSelector({ onClearKey }: Props) {
   const [loading, setLoading] = useState(true)
   const [syncing, setSyncing] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
+
+  // Selects a team, restores its saved hidden labels, then loads its issues
+  const openTeam = useCallback(async (team: LinearTeam) => {
+    setSelectedTeam(team)
+    const hiddenLabelIds = await window.linear.getHiddenLabels(team.id)
+    // Ignore if the user switched teams while this was loading
+    if (useAppStore.getState().selectedTeam?.id === team.id) setFilters({ hiddenLabelIds })
+    await loadIssues(team.id)
+  }, [setSelectedTeam, setFilters, loadIssues])
 
   useEffect(() => {
     async function fetchTeams() {
@@ -26,14 +35,11 @@ export function ProjectSelector({ onClearKey }: Props) {
       const lastId = await window.linear.getLastTeam()
       if (lastId && result.data) {
         const last = result.data.find(t => t.id === lastId)
-        if (last) {
-          setSelectedTeam(last)
-          await loadIssues(last.id)
-        }
+        if (last) await openTeam(last)
       }
     }
     fetchTeams()
-  }, [setSelectedTeam, loadIssues])
+  }, [openTeam])
 
   useEffect(() => {
     function handler(e: MouseEvent) {
@@ -47,9 +53,8 @@ export function ProjectSelector({ onClearKey }: Props) {
 
   async function selectTeam(team: LinearTeam) {
     setOpen(false)
-    setSelectedTeam(team)
-    await window.linear.setLastTeam(team.id)
-    await loadIssues(team.id)
+    window.linear.setLastTeam(team.id)
+    await openTeam(team)
   }
 
   async function handleSync() {

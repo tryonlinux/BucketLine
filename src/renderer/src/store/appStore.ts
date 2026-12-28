@@ -31,6 +31,7 @@ interface AppState {
   setIssuesData: (issues: LinearIssue[], labels: LinearLabel[]) => void
   setLoading: (loading: boolean) => void
   setLoadError: (error: string | null) => void
+  addTeamLabel: (label: LinearLabel) => void
 
   // Optimistic label mutations
   addLabelToIssue: (issueId: string, label: LinearLabel) => void
@@ -78,6 +79,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   setIssuesData: (issues, labels) => set({ issues, labels, isLoading: false, loadError: null }),
   setLoading: (isLoading) => set({ isLoading }),
   setLoadError: (loadError) => set({ loadError, isLoading: false }),
+  addTeamLabel: (label) => set((state) => ({ labels: [...state.labels, label] })),
 
   // Optimistic mutations
   addLabelToIssue: (issueId, label) =>

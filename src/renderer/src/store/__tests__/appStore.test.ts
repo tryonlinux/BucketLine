@@ -107,6 +107,17 @@ describe('setLoadError', () => {
 
 // ── Optimistic label mutations ────────────────────────────────────────────────
 
+describe('addTeamLabel', () => {
+  it('appends a newly created label so it shows up as a bucket, keeping existing labels', () => {
+    useAppStore.getState().setIssuesData([mockIssue('1', ['a'])], [mockLabel('a')])
+    useAppStore.getState().addTeamLabel(mockLabel('b', 'Ready'))
+    const { labels, issues } = useAppStore.getState()
+    expect(labels.map((l) => l.id)).toEqual(['a', 'b'])
+    expect(useAppStore.getState().getIssuesForLabel('b')).toEqual([])
+    expect(issues).toHaveLength(1)
+  })
+})
+
 describe('addLabelToIssue', () => {
   it('appends the label to the issue', () => {
     const issue = mockIssue('1', ['l1'])

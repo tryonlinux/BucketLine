@@ -2,6 +2,18 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ReactMarkdown from 'react-markdown'
 
+// Keep only absolute web URLs in issue markdown. react-markdown's default keeps
+// protocol-less URLs like `//host/share/x.exe`, which resolve to file:// in the
+// packaged app and could open local files or leak Windows credentials via SMB.
+function webUrlOnly(url: string): string {
+  try {
+    const { protocol } = new URL(url)
+    return protocol === 'https:' || protocol === 'http:' ? url : ''
+  } catch {
+    return ''
+  }
+}
+
 interface Props {
   issueId: string
   anchorEl: HTMLElement
@@ -66,6 +78,7 @@ export function IssueDescription({ issueId, anchorEl, onClose }: Props) {
           <p className="text-gray-600 text-center py-4 text-[12px]">No description</p>
         ) : (
           <ReactMarkdown
+            urlTransform={webUrlOnly}
             components={{
               h1: ({ children }) => <h1 className="text-base font-semibold text-gray-100 mb-2 mt-3 first:mt-0">{children}</h1>,
               h2: ({ children }) => <h2 className="text-[13px] font-semibold text-gray-200 mb-1.5 mt-3 first:mt-0">{children}</h2>,
@@ -87,8 +100,9 @@ export function IssueDescription({ issueId, anchorEl, onClose }: Props) {
               ),
               a: ({ href, children }) => (
                 <a
-                  href={href}
+                  href={href || undefined}
                   onClick={(e) => { e.preventDefault(); if (href) window.linear.openExternal(href) }}
+                  onAuxClick={(e) => e.preventDefault()}
                   className="text-accent-400 hover:text-accent-300 underline cursor-pointer"
                 >
                   {children}

@@ -52,6 +52,14 @@ linux:
 appImage:
   artifactName: BucketLine-${version}-${arch}.${ext}
 npmRebuild: false
+# Block running the app as plain Node or with an inspector, which would let any
+# local process read the decrypted API key, and only load integrity-checked app code.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
 publish:
   provider: github
   owner: tryonlinux

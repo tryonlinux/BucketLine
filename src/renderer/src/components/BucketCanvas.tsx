@@ -14,11 +14,16 @@ import { useLinear } from '../hooks/useLinear'
 import { Bucket } from './Bucket'
 import { IssueCard } from './IssueCard'
 import { ContextMenu } from './ContextMenu'
+import { NewBucketButton } from './NewBucketButton'
+import { MAX_SCALE, MIN_SCALE, wheelZoomFactor, zoomAt } from './canvasZoom'
 import type { BucketPosition, LinearIssue } from '../../../preload/index.d'
 
 const BUCKET_WIDTH = 580
 const BUCKET_HEIGHT = 380
 const BUCKET_GAP = 32
+const PAN_STEP = 80
+const KEY_ZOOM_FACTOR = 1.2
+const KBD = 'bg-gray-700 border border-gray-600 rounded px-1 py-0.5 text-gray-400'
 
 function getDefaultPositions(labelIds: string[]): Record<string, BucketPosition> {
   const cols = Math.min(3, labelIds.length + 2)
@@ -31,6 +36,14 @@ function getDefaultPositions(labelIds: string[]): Record<string, BucketPosition>
     }
   })
   return positions
+}
+
+// Zooms by `factor` around a point in canvas-container screen pixels
+function applyZoom(ctl: ReactZoomPanPinchContentRef | null, factor: number, pointX: number, pointY: number): void {
+  if (!ctl) return
+  const { positionX, positionY, scale } = ctl.instance.state
+  const next = zoomAt({ x: positionX, y: positionY, scale }, factor, pointX, pointY)
+  ctl.setTransform(next.x, next.y, next.scale, 0)
 }
 
 const SNAP_GAP = 12
@@ -113,6 +126,59 @@ export function BucketCanvas() {
     return () => clearInterval(id)
   }, [refresh, lastRefreshTime])
 
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Wheel zoom — handled here instead of by react-zoom-pan-pinch, whose step scales
+  // linearly with deltaY and jumps from 10% to 200% on a single Windows wheel notch.
+  // Bucket card lists stop propagation so they still scroll normally.
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el) return
+    function onWheel(e: WheelEvent): void {
+      e.preventDefault()
+      const rect = el!.getBoundingClientRect()
+      applyZoom(transformRef.current, wheelZoomFactor(e.deltaY, e.deltaMode), e.clientX - rect.left, e.clientY - rect.top)
+    }
+    el.addEventListener('wheel', onWheel, { passive: false })
+    return () => el.removeEventListener('wheel', onWheel)
+  }, [])
+
+  // Keyboard navigation: arrows pan (Shift for bigger steps), +/- zoom, 0 resets
+  useEffect(() => {
+    if (contextMenu) return
+    function onKeyDown(e: KeyboardEvent): void {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      const ctl = transformRef.current
+      const el = containerRef.current
+      if (!ctl || !el) return
+
+      const step = e.shiftKey ? PAN_STEP * 4 : PAN_STEP
+      const pan: Record<string, [number, number]> = {
+        ArrowUp: [0, step], ArrowDown: [0, -step], ArrowLeft: [step, 0], ArrowRight: [-step, 0],
+      }
+      const centerX = el.clientWidth / 2
+      const centerY = el.clientHeight / 2
+
+      if (e.key in pan) {
+        const { positionX, positionY, scale: s } = ctl.instance.state
+        ctl.setTransform(positionX + pan[e.key][0], positionY + pan[e.key][1], s, 0)
+      } else if (e.key === '+' || e.key === '=') {
+        applyZoom(ctl, KEY_ZOOM_FACTOR, centerX, centerY)
+      } else if (e.key === '-' || e.key === '_') {
+        applyZoom(ctl, 1 / KEY_ZOOM_FACTOR, centerX, centerY)
+      } else if (e.key === '0') {
+        ctl.resetTransform()
+      } else {
+        return
+      }
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [contextMenu])
+
   // Load persisted positions when team changes
   useEffect(() => {
     if (!selectedTeam) return
@@ -120,7 +186,13 @@ export function BucketCanvas() {
       const stored = await window.linear.getBucketPositions(selectedTeam!.id)
       const labelIds = labels.map((l) => l.id)
       const defaults = getDefaultPositions(labelIds)
-      setPositions({ ...defaults, ...stored })
+      let merged = { ...defaults, ...stored }
+      // Buckets new since the layout was saved (e.g. a just-created label) get a
+      // grid slot that may sit under a moved bucket — nudge them clear and save.
+      const added = Object.keys(stored).length > 0 ? labelIds.filter((id) => !(id in stored)) : []
+      for (const id of added) merged = preventOverlap(merged, id, heightsRef.current)
+      setPositions(merged)
+      if (added.length > 0) window.linear.setBucketPositions(selectedTeam!.id, merged)
     }
     load()
   }, [selectedTeam?.id, labels])
@@ -197,7 +269,7 @@ export function BucketCanvas() {
 
   return (
     <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-      <div className="relative w-full h-full bg-gray-950 overflow-hidden">
+      <div ref={containerRef} className="relative w-full h-full bg-gray-950 overflow-hidden">
         {/* Subtle grid background */}
         <div
           className="absolute inset-0 pointer-events-none"
@@ -210,11 +282,11 @@ export function BucketCanvas() {
         <TransformWrapper
           ref={transformRef}
           limitToBounds={false}
-          minScale={0.1}
-          maxScale={2}
+          minScale={MIN_SCALE}
+          maxScale={MAX_SCALE}
           initialScale={1}
           panning={{ activationKeys: [' '], velocityDisabled: false }}
-          wheel={{ step: 0.02 }}
+          wheel={{ disabled: true }}
           onTransform={(_, state) => setScale(state.scale)}
         >
           <TransformComponent
@@ -264,6 +336,8 @@ export function BucketCanvas() {
             </button>
           </div>
 
+          <NewBucketButton />
+
           <button
             onClick={handleResetLayout}
             className="bg-gray-900/90 border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-400 hover:text-gray-200 transition-colors pointer-events-auto"
@@ -273,7 +347,7 @@ export function BucketCanvas() {
         </div>
 
         <div className="absolute bottom-4 left-4 text-[11px] text-gray-400 pointer-events-none">
-          Hold <kbd className="bg-gray-700 border border-gray-600 rounded px-1 py-0.5 text-gray-400">Space</kbd> + drag to pan · Scroll to zoom
+          Hold <kbd className={KBD}>Space</kbd> + drag or <kbd className={KBD}>←↑↓→</kbd> to pan · Scroll or <kbd className={KBD}>+</kbd> <kbd className={KBD}>−</kbd> to zoom · <kbd className={KBD}>0</kbd> to reset
         </div>
       </div>
 

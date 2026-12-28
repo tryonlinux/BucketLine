@@ -25,11 +25,18 @@ const linear = {
     ipcRenderer.invoke('linear:updateIssueLabels', issueId, addLabelIds, removeLabelIds),
   createIssue: (input: { teamId: string; title: string; description?: string; labelIds?: string[]; stateId?: string; priority?: number }) =>
     ipcRenderer.invoke('linear:createIssue', input),
+  createLabel: (input: { teamId: string; name: string; color: string }) =>
+    ipcRenderer.invoke('linear:createLabel', input),
 
   // Layout persistence
   getBucketPositions: (teamId: string) => ipcRenderer.invoke('linear:getBucketPositions', teamId),
   setBucketPositions: (teamId: string, positions: Record<string, { x: number; y: number }>) =>
     ipcRenderer.invoke('linear:setBucketPositions', teamId, positions),
+
+  // Hidden label filter, per team
+  getHiddenLabels: (teamId: string): Promise<string[]> => ipcRenderer.invoke('linear:getHiddenLabels', teamId),
+  setHiddenLabels: (teamId: string, labelIds: string[]): Promise<void> =>
+    ipcRenderer.invoke('linear:setHiddenLabels', teamId, labelIds),
 
   // Last team memory
   getLastTeam: (): Promise<string | null> => ipcRenderer.invoke('linear:getLastTeam'),
