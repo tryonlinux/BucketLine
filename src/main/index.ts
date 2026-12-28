@@ -25,8 +25,13 @@ function createWindow(): void {
     mainWindow.show()
   })
 
+  // Only web links leave the app. Relative links in issue markdown resolve to
+  // file:// (local paths or Windows UNC shares), which must never reach the OS shell.
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+    try {
+      const { protocol } = new URL(details.url)
+      if (protocol === 'https:' || protocol === 'http:') shell.openExternal(details.url)
+    } catch { /* invalid URL — ignore */ }
     return { action: 'deny' }
   })
 
