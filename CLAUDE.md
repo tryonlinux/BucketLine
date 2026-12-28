@@ -32,7 +32,7 @@ This is a standard Electron app with three processes:
 
 **Main process** (`src/main/`)
 - `index.ts` — creates the `BrowserWindow`, wires up auto-updater, calls `registerIpcHandlers()`
-- `ipc.ts` — all IPC handlers. This is where `@linear/sdk` is used (never in renderer). The Linear `LinearClient` is instantiated fresh per call using the stored API key. `electron-store` persists the API key (encrypted via `safeStorage` when available), bucket layout positions per team, and last selected team.
+- `ipc.ts` — all IPC handlers. This is where `@linear/sdk` is used (never in renderer). The Linear `LinearClient` is instantiated fresh per call using the stored API key. `electron-store` persists the API key (encrypted via `safeStorage` when available), bucket layout positions and hidden label filters per team, and last selected team.
 
 **Preload** (`src/preload/`)
 - `index.ts` — exposes two globals via `contextBridge`: `window.electron` (just `process.platform`) and `window.linear` (all IPC call wrappers). This is the only safe boundary between renderer and main.
@@ -42,7 +42,8 @@ This is a standard Electron app with three processes:
 - React app. All Linear calls go through `window.linear.*` (the preload bridge) — never import `@linear/sdk` here.
 - `store/appStore.ts` — Zustand store. Single source of truth for: auth state, selected team, issues/labels, draft cards, filters, and auto-refresh coordination. Includes optimistic mutation helpers (`addLabelToIssue`, `removeLabelFromIssue`, `rollbackIssueLabelChange`) that update state immediately before the IPC round-trip completes.
 - `hooks/useLinear.ts` — React hook wrapping all mutations (`addLabel`, `removeLabel`, `moveToLabel`) with optimistic updates and rollback on error. Also owns the `refresh` function which merges incoming issues without triggering a loading spinner, and `setDragging` which defers any pending refresh until a drag ends.
-- `components/BucketCanvas.tsx` — the main canvas. Owns `@dnd-kit` drag context, `react-zoom-pan-pinch` pan/zoom transform, bucket position state (loaded/saved via IPC), the overlap-prevention algorithm, and the auto-refresh 90s interval. Buckets are always `[unlabeled, ...labelBuckets, draft]`.
+- `components/BucketCanvas.tsx` — the main canvas. Owns `@dnd-kit` drag context, `react-zoom-pan-pinch` pan/zoom transform, bucket position state (loaded/saved via IPC), the overlap-prevention algorithm, and the auto-refresh 90s interval. Buckets are always `[unlabeled, ...labelBuckets, draft]`. Wheel zoom and keyboard navigation are handled here, not by react-zoom-pan-pinch (its wheel step scales with `deltaY`, so mouse wheels jumped between the zoom limits); the math lives in `components/canvasZoom.ts`.
+- `components/NewBucketButton.tsx` — creates a Linear label (name + color) for the team, which appears as a new bucket.
 - `components/Bucket.tsx` — individual draggable/resizable bucket column. Uses a `useDroppable` from dnd-kit; issues within are sortable.
 - `components/IssueCard.tsx` — individual card. Draggable via dnd-kit; right-click opens `ContextMenu`.
 

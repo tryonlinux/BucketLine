@@ -131,7 +131,8 @@ export function FilterBar() {
     const isHidden = filters.hiddenStateTypes.includes(st.type)
     return DEFAULT_HIDDEN.has(st.type) ? !isHidden : isHidden
   }).length
-  const activeLabelCount = filters.hiddenLabelIds.length
+  // Count only labels that still exist — saved IDs may refer to deleted labels
+  const activeLabelCount = labels.filter((l) => filters.hiddenLabelIds.includes(l.id)).length
 
   const hasFilters = activeStatusCount > 0 || activeLabelCount > 0
 
@@ -154,6 +155,8 @@ export function FilterBar() {
       ? filters.hiddenLabelIds.filter((id) => id !== labelId)
       : [...filters.hiddenLabelIds, labelId]
     setFilters({ hiddenLabelIds: next })
+    // Hidden labels are remembered per team
+    if (selectedTeam) window.linear.setHiddenLabels(selectedTeam.id, next)
   }
 
   if (visibleStateTypes.length === 0 && labels.length === 0) return null
@@ -206,7 +209,11 @@ export function FilterBar() {
 
       {hasFilters && (
         <button
-          onClick={() => { clearFilters(); setOpenDropdown(null) }}
+          onClick={() => {
+            clearFilters()
+            if (selectedTeam) window.linear.setHiddenLabels(selectedTeam.id, [])
+            setOpenDropdown(null)
+          }}
           className="text-[11px] text-gray-500 hover:text-gray-300 px-1 transition-colors"
         >
           Clear

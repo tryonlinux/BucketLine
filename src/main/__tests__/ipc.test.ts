@@ -22,6 +22,7 @@ const mockLinearClient = vi.hoisted(() => ({
     issue: Promise.resolve({ id: 'issue-new', identifier: 'TMAS-99', url: 'https://linear.app/issue/new' }),
   }),
   project: vi.fn(),
+  createIssueLabel: vi.fn(),
 }))
 
 // ── Electron mocks ─────────────────────────────────────────────────────────────
@@ -363,6 +364,47 @@ describe('linear:createIssue', () => {
   })
 })
 
+// ── createLabel ───────────────────────────────────────────────────────────────
+
+describe('linear:createLabel', () => {
+  const TEAM_ID = '00000000-0000-0000-0000-000000000001'
+
+  it('creates a team label with the chosen color and returns it', async () => {
+    await call('linear:setApiKey', 'key')
+    mockLinearClient.createIssueLabel.mockResolvedValueOnce({
+      issueLabel: Promise.resolve({ id: 'label-new', name: 'Ready', color: '#4cb782' }),
+    })
+    const input = { teamId: TEAM_ID, name: 'Ready', color: '#4cb782' }
+    const result = await call('linear:createLabel', input)
+    expect(mockLinearClient.createIssueLabel).toHaveBeenCalledWith(input)
+    expect(result).toEqual({ data: { id: 'label-new', name: 'Ready', color: '#4cb782' } })
+  })
+
+  it('forwards only teamId, name and color, dropping extra fields', async () => {
+    await call('linear:setApiKey', 'key')
+    mockLinearClient.createIssueLabel.mockResolvedValueOnce({
+      issueLabel: Promise.resolve({ id: 'label-new', name: 'Ready', color: '#4cb782' }),
+    })
+    await call('linear:createLabel', { teamId: TEAM_ID, name: 'Ready', color: '#4cb782', isGroup: true, parentId: 'x' })
+    expect(mockLinearClient.createIssueLabel).toHaveBeenCalledWith({ teamId: TEAM_ID, name: 'Ready', color: '#4cb782' })
+  })
+
+  it('rejects a missing or invalid teamId without calling Linear', async () => {
+    await call('linear:setApiKey', 'key')
+    expect(await call('linear:createLabel', { name: 'Ready', color: '#4cb782' })).toEqual({ error: 'Invalid label input' })
+    expect(await call('linear:createLabel', { teamId: 'team-1', name: 'Ready', color: '#4cb782' })).toEqual({ error: 'Invalid label input' })
+    expect(await call('linear:createLabel', { teamId: TEAM_ID, name: '  ', color: '#4cb782' })).toEqual({ error: 'Invalid label input' })
+    expect(mockLinearClient.createIssueLabel).not.toHaveBeenCalled()
+  })
+
+  it('returns the Linear error message when creation fails', async () => {
+    await call('linear:setApiKey', 'key')
+    mockLinearClient.createIssueLabel.mockRejectedValueOnce(new Error('duplicate label name'))
+    const result = await call('linear:createLabel', { teamId: TEAM_ID, name: 'Bug', color: '#eb5757' })
+    expect(result).toEqual({ error: 'duplicate label name' })
+  })
+})
+
 // ── getBucketPositions / setBucketPositions ───────────────────────────────────
 
 describe('bucket positions', () => {
@@ -385,6 +427,26 @@ describe('bucket positions', () => {
 
   it('rejects non-UUID team IDs for get and returns empty object', async () => {
     expect(await call('linear:getBucketPositions', '../escape')).toEqual({})
+  })
+})
+
+// ── getHiddenLabels / setHiddenLabels ─────────────────────────────────────────
+
+describe('hidden labels', () => {
+  const TEAM_A = '00000000-0000-0000-0000-00000000000a'
+  const TEAM_B = '00000000-0000-0000-0000-00000000000b'
+  const LABEL = '00000000-0000-0000-0000-0000000000c1'
+
+  it('remembers hidden labels separately for each team', async () => {
+    await call('linear:setHiddenLabels', TEAM_A, [LABEL])
+    expect(await call('linear:getHiddenLabels', TEAM_A)).toEqual([LABEL])
+    expect(await call('linear:getHiddenLabels', TEAM_B)).toEqual([])
+  })
+
+  it('rejects non-UUID team or label IDs and stores nothing', async () => {
+    await call('linear:setHiddenLabels', '../escape', [LABEL])
+    await call('linear:setHiddenLabels', TEAM_A, ['not-a-uuid'])
+    expect(Object.keys(mockStore)).toEqual([])
   })
 })
 

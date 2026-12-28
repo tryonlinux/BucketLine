@@ -81,6 +81,9 @@ declare global {
         stateId?: string
         priority?: number
       }): Promise<IpcResponse<{ id: string; identifier: string; url: string }>>
+      createLabel(input: { teamId: string; name: string; color: string }): Promise<IpcResponse<LinearLabel>>
+      getHiddenLabels(teamId: string): Promise<string[]>
+      setHiddenLabels(teamId: string, labelIds: string[]): Promise<void>
       getBucketPositions(teamId: string): Promise<Record<string, BucketPosition>>
       setBucketPositions(teamId: string, positions: Record<string, BucketPosition>): Promise<void>
       getLastTeam(): Promise<string | null>

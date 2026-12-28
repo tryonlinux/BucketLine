@@ -205,6 +205,27 @@ export function registerIpcHandlers(): void {
     }
   )
 
+  // ── Create label (new bucket) ────────────────────────────────────────────────
+  ipcMain.handle(
+    'linear:createLabel',
+    async (_e, input: { teamId: string; name: string; color: string }) => {
+      // Forward only these fields: a missing teamId would create a workspace-wide
+      // label, and other IssueLabelCreateInput fields (isGroup, parentId…) aren't used.
+      if (!input || !isValidId(input.teamId) || typeof input.name !== 'string' || !input.name.trim() || typeof input.color !== 'string') {
+        return { error: 'Invalid label input' }
+      }
+      try {
+        const client = getClient()
+        const payload = await client.createIssueLabel({ teamId: input.teamId, name: input.name, color: input.color })
+        const label = await payload.issueLabel
+        if (!label) return { error: 'Label creation returned no label' }
+        return { data: { id: label.id, name: label.name, color: label.color } }
+      } catch (e: unknown) {
+        return { error: (e as Error).message }
+      }
+    }
+  )
+
   // ── Bucket layout persistence ─────────────────────────────────────────────────
   ipcMain.handle('linear:getBucketPositions', (_e, teamId: string) => {
     if (!isValidId(teamId)) return {}
@@ -217,6 +238,16 @@ export function registerIpcHandlers(): void {
       store.set(`bucketPositions.${teamId}`, positions)
     }
   )
+
+  // ── Hidden label filter persistence ──────────────────────────────────────────
+  ipcMain.handle('linear:getHiddenLabels', (_e, teamId: string) => {
+    if (!isValidId(teamId)) return []
+    return store.get(`hiddenLabels.${teamId}`, [])
+  })
+  ipcMain.handle('linear:setHiddenLabels', (_e, teamId: string, labelIds: string[]) => {
+    if (!isValidId(teamId) || !Array.isArray(labelIds) || !labelIds.every(isValidId)) return
+    store.set(`hiddenLabels.${teamId}`, labelIds)
+  })
 
   // ── Last selected team ────────────────────────────────────────────────────────
   ipcMain.handle('linear:getLastTeam', () => store.get('lastTeam', null))
