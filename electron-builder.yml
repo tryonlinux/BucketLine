@@ -23,7 +23,13 @@ mac:
   extendInfo:
     NSDocumentsFolderUsageDescription: Application requests access to the user's Documents folder.
     NSDownloadsFolderUsageDescription: Application requests access to the user's Downloads folder.
-  notarize: true
+  # Unsigned for now: "-" ad-hoc signs so Apple Silicon will launch the app.
+  # Restore notarize: true and remove identity once Developer ID signing is back.
+  identity: '-'
+  # Hardened runtime + ad-hoc signing breaks library validation at launch.
+  hardenedRuntime: false
+  # notarize: true
+  notarize: false
 dmg:
   title: BucketLine ${version}
   artifactName: BucketLine-${version}-${arch}.${ext}
